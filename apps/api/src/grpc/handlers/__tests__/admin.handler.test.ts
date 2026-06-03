@@ -22,9 +22,10 @@ vi.mock("../../../services/admin.service", () => ({
 vi.mock("../../../middleware/auth", () => ({
 	validateSessionToken: vi.fn(),
 	requireAdmin: vi.fn(),
+	requireSuperAdmin: vi.fn(),
 }));
 
-import { requireAdmin, validateSessionToken } from "../../../middleware/auth";
+import { requireAdmin, requireSuperAdmin, validateSessionToken } from "../../../middleware/auth";
 import {
 	banUser,
 	deleteCommentAdmin,
@@ -55,6 +56,7 @@ describe("AdminHandler", () => {
 			role: "admin",
 		});
 		vi.mocked(requireAdmin).mockReturnValue(undefined);
+		vi.mocked(requireSuperAdmin).mockReturnValue(undefined);
 	};
 
 	const mockUserAuth = () => {
@@ -65,6 +67,22 @@ describe("AdminHandler", () => {
 		});
 		vi.mocked(requireAdmin).mockImplementation(() => {
 			throw new Error("Admin access required");
+		});
+		vi.mocked(requireSuperAdmin).mockImplementation(() => {
+			throw new Error("Super admin access required");
+		});
+	};
+
+	const mockModeratorAuth = () => {
+		vi.mocked(validateSessionToken).mockReturnValue({
+			userId: "mod-123",
+			username: "moderator",
+			role: "moderator",
+		});
+		// Moderators pass requireAdmin but are blocked by requireSuperAdmin
+		vi.mocked(requireAdmin).mockReturnValue(undefined);
+		vi.mocked(requireSuperAdmin).mockImplementation(() => {
+			throw new Error("Super admin access required");
 		});
 	};
 
@@ -231,6 +249,35 @@ describe("AdminHandler", () => {
 
 			expect(result.success).toBe(false);
 			expect(result.error).toBe("Invalid role");
+		});
+
+		it("blocks a moderator from changing any user role (privilege escalation)", async () => {
+			// A moderator must not be able to call updateUserRole at all —
+			// requireSuperAdmin is the guard, not requireAdmin.
+			mockModeratorAuth();
+
+			const result = await adminHandler.updateUserRole({
+				sessionToken: "mod-token",
+				userId: "user-456",
+				role: "admin",
+			});
+
+			expect(result.success).toBe(false);
+			expect(result.error).toBe("Super admin access required");
+			expect(updateUserRole).not.toHaveBeenCalled();
+		});
+
+		it("blocks a regular user from changing any user role", async () => {
+			mockUserAuth();
+
+			const result = await adminHandler.updateUserRole({
+				sessionToken: "user-token",
+				userId: "user-456",
+				role: "admin",
+			});
+
+			expect(result.success).toBe(false);
+			expect(updateUserRole).not.toHaveBeenCalled();
 		});
 	});
 

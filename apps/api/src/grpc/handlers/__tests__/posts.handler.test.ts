@@ -204,7 +204,7 @@ describe("PostsHandler", () => {
 				role: "user",
 			});
 
-			vi.mocked(updatePost).mockRejectedValue(new Error("Edit window has passed"));
+			vi.mocked(updatePost).mockRejectedValue(new Error("Edit window has expired (5 minutes)"));
 
 			const result = await postsHandler.updatePost({
 				sessionToken: "valid-token",
@@ -213,7 +213,7 @@ describe("PostsHandler", () => {
 			});
 
 			expect(result.success).toBe(false);
-			expect(result.error).toBe("Edit window has passed");
+			expect(result.error).toBe("Edit window has expired (5 minutes)");
 		});
 
 		it("returns error when user is not the author", async () => {
