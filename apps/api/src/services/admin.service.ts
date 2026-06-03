@@ -73,18 +73,17 @@ export async function listUsers(options: ListUsersOptions = {}) {
 
 			return {
 				...user,
-				postCount: postCount?.count || 0,
-				commentCount: commentCount?.count || 0,
+				postCount: Number(postCount?.count ?? 0),
+				commentCount: Number(commentCount?.count ?? 0),
 			};
 		}),
 	);
 
-	// Get total count
 	const totalResult = await db.select({ count: sql<number>`count(*)` }).from(users).get();
 
 	return {
 		users: usersWithCounts,
-		total: totalResult?.count || 0,
+		total: Number(totalResult?.count ?? 0),
 	};
 }
 
@@ -111,8 +110,8 @@ export async function getUserDetails(userId: string) {
 
 	return {
 		...userWithoutPassword,
-		postCount: postCount?.count || 0,
-		commentCount: commentCount?.count || 0,
+		postCount: Number(postCount?.count ?? 0),
+		commentCount: Number(commentCount?.count ?? 0),
 	};
 }
 
@@ -291,7 +290,7 @@ export async function listReports(options: ListReportsOptions = {}) {
 
 	return {
 		reports: reportsWithUsernames,
-		total: totalResult?.count || 0,
+		total: Number(totalResult?.count ?? 0),
 	};
 }
 
@@ -381,13 +380,13 @@ export async function getDashboardStats() {
 		.get();
 
 	return {
-		totalUsers: totalUsers?.count || 0,
-		totalPosts: totalPosts?.count || 0,
-		totalComments: totalComments?.count || 0,
-		pendingReports: pendingReports?.count || 0,
-		bannedUsers: bannedUsers?.count || 0,
-		newUsersToday: newUsersToday?.count || 0,
-		newPostsToday: newPostsToday?.count || 0,
+		totalUsers: Number(totalUsers?.count ?? 0),
+		totalPosts: Number(totalPosts?.count ?? 0),
+		totalComments: Number(totalComments?.count ?? 0),
+		pendingReports: Number(pendingReports?.count ?? 0),
+		bannedUsers: Number(bannedUsers?.count ?? 0),
+		newUsersToday: Number(newUsersToday?.count ?? 0),
+		newPostsToday: Number(newPostsToday?.count ?? 0),
 	};
 }
 
@@ -441,7 +440,7 @@ export async function getAuditLogs(
 
 	return {
 		logs: logsWithUsernames,
-		total: totalResult?.count || 0,
+		total: Number(totalResult?.count ?? 0),
 	};
 }
 

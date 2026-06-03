@@ -64,9 +64,9 @@ export async function getUser(username: string, requesterId?: string) {
 
 	return {
 		...user,
-		followerCount: followerResult?.count || 0,
-		followingCount: followingResult?.count || 0,
-		postCount: postResult?.count || 0,
+		followerCount: Number(followerResult?.count ?? 0),
+		followingCount: Number(followingResult?.count ?? 0),
+		postCount: Number(postResult?.count ?? 0),
 		isFollowing,
 	};
 }
