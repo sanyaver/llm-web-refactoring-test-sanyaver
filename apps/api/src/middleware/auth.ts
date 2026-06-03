@@ -1,7 +1,15 @@
 import type { GrpcSessionPayload } from "@chirp/shared-types";
 import jwt from "jsonwebtoken";
 
-const JWT_SECRET = process.env.GRPC_JWT_SECRET || "chirp-grpc-jwt-secret-key-at-least-32-chars";
+// Fail at call time (not module load) so tests can set the env var in setup
+// before any function is called, rather than needing it at import time.
+function requireJwtSecret(): string {
+	const secret = process.env.GRPC_JWT_SECRET;
+	if (!secret) {
+		throw new Error("GRPC_JWT_SECRET environment variable is required");
+	}
+	return secret;
+}
 
 export interface AuthContext {
 	userId: string;
@@ -14,7 +22,7 @@ export interface AuthContext {
  */
 export function validateSessionToken(token: string): AuthContext {
 	try {
-		const decoded = jwt.verify(token, JWT_SECRET) as GrpcSessionPayload;
+		const decoded = jwt.verify(token, requireJwtSecret()) as GrpcSessionPayload;
 		return {
 			userId: decoded.userId,
 			username: decoded.username,
@@ -38,7 +46,7 @@ export function createSessionToken(
 			username: context.username,
 			role: context.role,
 		},
-		JWT_SECRET,
+		requireJwtSecret(),
 		{ expiresIn: expiresInSeconds },
 	);
 }
@@ -71,4 +79,4 @@ export function requireSuperAdmin(context: AuthContext): void {
 	}
 }
 
-export { JWT_SECRET };
+export { requireJwtSecret };

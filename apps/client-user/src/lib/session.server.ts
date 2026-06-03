@@ -5,12 +5,17 @@ export interface SessionData {
 	username: string;
 }
 
-// Session secret - in production, use environment variable
-const SESSION_SECRET = process.env.SESSION_SECRET || "chirp-session-secret-key-at-least-32-chars";
+// Lazy getter: throws when a session is first used, not at module load.
+// Module-level throws break TanStack Start server function registration.
+function requireSessionSecret(): string {
+	const secret = process.env.SESSION_SECRET;
+	if (!secret) throw new Error("SESSION_SECRET environment variable is required");
+	return secret;
+}
 
 export function useAppSession() {
 	return useSession<SessionData>({
-		password: SESSION_SECRET,
+		password: requireSessionSecret(),
 		name: "chirp-session",
 		cookie: {
 			httpOnly: true,

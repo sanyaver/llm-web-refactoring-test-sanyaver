@@ -2,8 +2,11 @@ import { type ChirpClient, createChirpClient } from "@chirp/grpc-client";
 import jwt from "jsonwebtoken";
 import { getSessionData, type SessionData } from "./session.server";
 
-// JWT secret must match the API server
-const JWT_SECRET = process.env.GRPC_JWT_SECRET || "chirp-grpc-jwt-secret-key-at-least-32-chars";
+function requireJwtSecret(): string {
+	const secret = process.env.GRPC_JWT_SECRET;
+	if (!secret) throw new Error("GRPC_JWT_SECRET environment variable is required");
+	return secret;
+}
 
 // gRPC API host
 const GRPC_HOST = process.env.GRPC_API_HOST || "localhost:50051";
@@ -38,7 +41,7 @@ export function createGrpcSessionToken(
 			username: session.username,
 			role,
 		},
-		JWT_SECRET,
+		requireJwtSecret(),
 		{ expiresIn: 300 }, // 5 minutes
 	);
 }

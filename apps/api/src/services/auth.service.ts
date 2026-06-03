@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db, schema } from "../db";
 import { type AuthContext, createSessionToken } from "../middleware/auth";
-import { generateId, hashPassword, verifyPassword } from "./utils";
+import { generateId, hashPassword, isLegacyHash, verifyLegacyPassword, verifyPassword } from "./utils";
 
 const { users } = schema;
 
@@ -73,10 +73,29 @@ export async function loginUser(input: LoginInput) {
 		throw new Error(`Account banned: ${user.bannedReason || "No reason provided"}`);
 	}
 
-	// Verify password
-	const valid = await verifyPassword(input.password, user.passwordHash);
+	// Verify password — support both bcrypt and legacy SHA-256 hashes.
+	// SHA-256 accounts are migrated transparently on successful login.
+	const legacy = isLegacyHash(user.passwordHash);
+	const valid = legacy
+		? await verifyLegacyPassword(input.password, user.passwordHash)
+		: await verifyPassword(input.password, user.passwordHash);
+
 	if (!valid) {
 		throw new Error("Invalid email or password");
+	}
+
+	// Upgrade legacy SHA-256 hash to bcrypt so the account is protected going forward.
+	// Best-effort: a DB hiccup during migration must not fail the login — the user
+	// verified correctly and deserves a session. They stay on SHA-256 until next login.
+	if (legacy) {
+		try {
+			await db
+				.update(users)
+				.set({ passwordHash: await hashPassword(input.password) })
+				.where(eq(users.id, user.id));
+		} catch {
+			// Migration failed — log in succeeded, hash upgrade deferred to next login
+		}
 	}
 
 	// Create session token

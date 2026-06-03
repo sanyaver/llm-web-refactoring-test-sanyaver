@@ -6,13 +6,15 @@ export interface AdminSessionData {
 	role: "admin" | "moderator";
 }
 
-// Session secret - in production, use environment variable
-const SESSION_SECRET =
-	process.env.SESSION_SECRET || "chirp-admin-session-secret-key-at-least-32-chars";
+function requireSessionSecret(): string {
+	const secret = process.env.SESSION_SECRET;
+	if (!secret) throw new Error("SESSION_SECRET environment variable is required");
+	return secret;
+}
 
 export function useAdminSession() {
 	return useSession<AdminSessionData>({
-		password: SESSION_SECRET,
+		password: requireSessionSecret(),
 		name: "chirp-admin-session",
 		cookie: {
 			httpOnly: true,
