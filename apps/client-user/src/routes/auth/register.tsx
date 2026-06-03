@@ -171,11 +171,11 @@ const styles = stylex.create({
 		outline: "none",
 		transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
 		boxSizing: "border-box",
+		color: semanticColors.textPrimary,
 		backgroundColor: semanticColors.surfaceInput,
 		":focus": {
 			borderColor: colors.indigo500,
 			boxShadow: "0 0 0 3px rgba(99, 102, 241, 0.1)",
-			backgroundColor: colors.white,
 		},
 	},
 	gridRow: {

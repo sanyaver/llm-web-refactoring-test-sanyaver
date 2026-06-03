@@ -176,11 +176,16 @@ const styles = stylex.create({
 		outline: "none",
 		transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
 		boxSizing: "border-box",
+		// Explicit color ensures text is readable in both light and dark mode.
+		// Without this, dark mode inherits body's light color (#e2e8f0) which
+		// becomes invisible when focus overrides the background to white.
+		color: semanticColors.textPrimary,
 		backgroundColor: semanticColors.surfaceInput,
 		":focus": {
 			borderColor: colors.indigo500,
 			boxShadow: "0 0 0 3px rgba(99, 102, 241, 0.1)",
-			backgroundColor: colors.white,
+			// Do not override backgroundColor on focus — surfaceInput already
+			// handles both light and dark mode correctly.
 		},
 	},
 	submitButton: {

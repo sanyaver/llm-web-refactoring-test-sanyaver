@@ -190,9 +190,12 @@ export function Header() {
 		}
 	}, []);
 
+	// Re-check auth on every navigation. loadUser is stable (useCallback []),
+	// so only pathname changes trigger re-runs. Without this, a login followed
+	// by client-side navigate never re-fires the effect and user stays null.
 	useEffect(() => {
 		loadUser();
-	}, [loadUser]);
+	}, [loadUser, location.pathname]);
 
 	const handleLogout = async () => {
 		try {
