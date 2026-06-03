@@ -4,7 +4,7 @@ import type {
 	IAdminService,
 	ReportResponse,
 } from "@chirp/proto";
-import { requireAdmin, validateSessionToken } from "../../middleware/auth";
+import { requireAdmin, requireSuperAdmin, validateSessionToken } from "../../middleware/auth";
 import {
 	banUser,
 	deleteCommentAdmin,
@@ -134,7 +134,7 @@ export const adminHandler: IAdminService = {
 	async updateUserRole(request) {
 		try {
 			const auth = validateSessionToken(request.sessionToken);
-			requireAdmin(auth);
+			requireSuperAdmin(auth);
 
 			await updateUserRole(request.userId, request.role, auth.userId);
 
